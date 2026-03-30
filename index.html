@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QRつく〜る — 無料QRコードジェネレーター</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F4F1EC;
+  --surface:#FFFFFF;
+  --ink:#1C1C1A;
+  --ink2:#72726A;
+  --ink3:#A8A89E;
+  --accent:#2B52D6;
+  --accent-light:#EEF2FF;
+  --border:rgba(28,28,26,0.09);
+  --border2:rgba(28,28,26,0.16);
+  --r:14px;
+  --r-sm:10px;
+}
+body{font-family:'Noto Sans JP',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh}
+
+header{
+  display:flex;align-items:center;gap:10px;
+  padding:18px 40px;
+  border-bottom:1px solid var(--border);
+  background:var(--surface);
+}
+.logo{
+  font-family:'Syne',sans-serif;font-weight:800;font-size:22px;
+  letter-spacing:-0.5px;color:var(--ink);
+}
+.logo-wave{color:var(--accent)}
+.tagline{font-size:12px;color:var(--ink3);margin-left:4px}
+.ad-pill{
+  margin-left:auto;font-size:10px;color:var(--ink3);
+  border:1px solid var(--border2);padding:3px 10px;border-radius:20px;
+}
+
+.features{
+  display:flex;gap:0;background:var(--accent);
+  padding:0 40px;overflow-x:auto;
+}
+.feat{
+  font-size:12px;color:rgba(255,255,255,.82);
+  padding:9px 20px;white-space:nowrap;
+  border-right:1px solid rgba(255,255,255,.15);
+  display:flex;align-items:center;gap:6px;
+}
+.feat:first-child{padding-left:0}
+.feat-dot{width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,.5)}
+
+.hero{
+  background:var(--surface);
+  border-bottom:1px solid var(--border);
+  padding:44px 40px 40px;
+  display:flex;align-items:center;justify-content:space-between;gap:40px;
+}
+.hero-text h1{
+  font-family:'Syne',sans-serif;font-weight:800;font-size:38px;
+  line-height:1.12;letter-spacing:-1.5px;color:var(--ink);
+  margin-bottom:12px;
+}
+.hero-text h1 em{font-style:normal;color:var(--accent)}
+.hero-text p{font-size:14px;color:var(--ink2);line-height:1.75;max-width:380px}
+
+.hero-steps{
+  display:flex;align-items:center;gap:0;flex-shrink:0;
+  background:var(--bg);border-radius:var(--r);padding:20px 24px;
+  border:1px solid var(--border);
+}
+.step{display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 18px}
+.step:not(:last-child){
+  border-right:1px dashed var(--border2);margin-right:18px;
+}
+.step-num{
+  width:36px;height:36px;border-radius:50%;
+  background:var(--accent);color:#fff;
+  font-family:'Syne',sans-serif;font-weight:700;font-size:14px;
+  display:flex;align-items:center;justify-content:center;
+}
+.step-label{font-size:11px;color:var(--ink2);text-align:center;white-space:nowrap;line-height:1.4}
+
+.main{
+  max-width:980px;margin:0 auto;
+  padding:28px 24px 80px;
+  display:grid;
+  grid-template-columns:1fr 360px;
+  gap:20px;align-items:start;
+}
+@media(max-width:740px){
+  .main{grid-template-columns:1fr}
+  .hero{flex-direction:column;gap:24px;padding:28px 20px}
+  header{padding:16px 20px}
+  .features{padding:0 20px}
+  .hero-steps{width:100%}
+}
+
+.panel{
+  background:var(--surface);
+  border-radius:var(--r);
+  border:1px solid var(--border);
+  overflow:hidden;
+  margin-bottom:16px;
+}
+.panel:last-child{margin-bottom:0}
+.panel-head{
+  padding:16px 22px;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;
+  background:#FAFAF8;
+}
+.panel-num{
+  width:22px;height:22px;border-radius:50%;
+  background:var(--accent);color:#fff;
+  font-family:'Syne',sans-serif;font-weight:700;font-size:11px;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.panel-title{
+  font-family:'Syne',sans-serif;font-weight:700;font-size:14px;
+  letter-spacing:.02em;color:var(--ink);
+}
+.panel-body{padding:22px}
+
+.sec{
+  font-size:10px;font-weight:700;color:var(--ink3);
+  letter-spacing:.1em;text-transform:uppercase;
+  margin-bottom:10px;margin-top:18px;
+}
+.sec:first-child{margin-top:0}
+
+.tab-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.tab{
+  padding:6px 14px;border-radius:20px;font-size:13px;
+  border:1.5px solid var(--border2);background:transparent;
+  color:var(--ink2);cursor:pointer;
+  transition:all .15s;font-family:'Noto Sans JP',sans-serif;
+  display:flex;align-items:center;gap:5px;
+}
+.tab-icon{font-size:13px}
+.tab:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-light)}
+.tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+.input-group{margin-bottom:13px}
+label{display:block;font-size:12px;color:var(--ink2);margin-bottom:5px;font-weight:500}
+input[type=text],input[type=url],input[type=email],textarea,select{
+  width:100%;padding:10px 13px;
+  border:1.5px solid var(--border2);border-radius:var(--r-sm);
+  font-size:14px;font-family:'Noto Sans JP',sans-serif;
+  color:var(--ink);background:#FAFAF8;
+  transition:border-color .15s,background .15s;outline:none;
+}
+input:focus,textarea:focus,select:focus{border-color:var(--accent);background:#fff}
+textarea{resize:vertical;min-height:80px}
+.wifi-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+.div{height:1px;background:var(--border);margin:20px 0}
+
+.design-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.color-card{
+  border:1.5px solid var(--border2);border-radius:var(--r-sm);
+  padding:12px;
+}
+.color-card label{margin-bottom:8px}
+.color-pick-row{display:flex;align-items:center;gap:8px}
+.color-swatch{
+  width:38px;height:38px;border-radius:8px;
+  border:1.5px solid var(--border2);
+  cursor:pointer;padding:3px;background:var(--surface);flex-shrink:0;
+}
+.color-hex{
+  font-size:12px;color:var(--ink2);font-family:monospace;
+  border:none;background:transparent;width:68px;outline:none;
+  padding:0;
+}
+
+.presets-label{font-size:11px;color:var(--ink3);margin-bottom:8px}
+.presets{display:flex;gap:8px;flex-wrap:wrap}
+.preset{
+  position:relative;width:34px;height:34px;border-radius:10px;
+  cursor:pointer;border:2px solid transparent;
+  transition:border-color .15s,transform .12s;overflow:hidden;
+}
+.preset:hover{transform:scale(1.1)}
+.preset.selected{border-color:var(--accent)}
+.preset-check{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:13px;opacity:0;transition:opacity .15s;
+  text-shadow:0 1px 3px rgba(0,0,0,.5);
+}
+.preset.selected .preset-check{opacity:1}
+
+.size-row{display:flex;gap:8px}
+.size-btn{
+  flex:1;padding:10px 6px;
+  border:1.5px solid var(--border2);border-radius:var(--r-sm);
+  font-size:14px;background:transparent;color:var(--ink2);
+  cursor:pointer;transition:all .15s;font-family:'Syne',sans-serif;font-weight:700;
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+}
+.size-sub{font-size:10px;color:var(--ink3);font-family:'Noto Sans JP',sans-serif;font-weight:400}
+.size-btn:hover{border-color:var(--accent);color:var(--accent)}
+.size-btn.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.size-btn.active .size-sub{color:rgba(255,255,255,.55)}
+
+.preview-panel{position:sticky;top:20px}
+
+.qr-stage{
+  border-radius:12px;overflow:hidden;
+  background:#F0EDE6;
+  min-height:290px;
+  display:flex;align-items:center;justify-content:center;
+  padding:28px;margin-bottom:14px;
+  position:relative;
+}
+.qr-stage::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 20% 20%,rgba(43,82,214,.07),transparent 55%),
+             radial-gradient(ellipse at 80% 80%,rgba(214,59,106,.05),transparent 55%);
+}
+.qr-stage-inner{text-align:center;position:relative;z-index:1}
+.qr-img-wrap{
+  display:inline-block;
+  border-radius:14px;
+  box-shadow:0 8px 32px rgba(0,0,0,.12),0 2px 6px rgba(0,0,0,.06);
+  overflow:hidden;
+  animation:popIn .22s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes popIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
+.qr-lbl{margin-top:12px;font-size:13px;font-weight:500;color:var(--ink);letter-spacing:.02em}
+
+.empty-stage{text-align:center;color:var(--ink3)}
+.empty-qr-grid{
+  display:grid;grid-template-columns:repeat(5,12px);
+  grid-template-rows:repeat(5,12px);gap:4px;
+  margin:0 auto 16px;width:fit-content;opacity:.25;
+}
+.eq{border-radius:3px;background:var(--ink2)}
+
+.empty-text{font-size:13px;line-height:1.7;color:var(--ink3)}
+
+.dl-row{display:flex;gap:8px;margin-bottom:14px}
+.dl-btn{
+  flex:1;padding:11px;border-radius:var(--r-sm);
+  font-size:13px;cursor:pointer;font-weight:500;
+  font-family:'Noto Sans JP',sans-serif;
+  transition:all .15s;text-align:center;border:none;
+}
+.dl-png{background:var(--accent);color:#fff}
+.dl-png:hover{opacity:.88}
+.dl-svg{background:var(--bg);color:var(--ink);border:1.5px solid var(--border2)}
+.dl-svg:hover{background:#E8E4DC}
+
+.ad-slot{
+  background:var(--bg);border:1px dashed var(--border2);
+  border-radius:var(--r-sm);height:72px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;color:var(--ink3);letter-spacing:.08em;text-transform:uppercase;
+}
+
+footer{
+  text-align:center;padding:20px;font-size:11px;color:var(--ink3);
+  border-top:1px solid var(--border);background:var(--surface);
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">QRつく<span class="logo-wave">〜</span>る</div>
+  <div class="tagline">無料QRコードジェネレーター</div>
+  <div class="ad-pill">PR</div>
+</header>
+
+<div class="features">
+  <div class="feat"><div class="feat-dot"></div>完全無料</div>
+  <div class="feat"><div class="feat-dot"></div>登録不要</div>
+  <div class="feat"><div class="feat-dot"></div>データ保存なし</div>
+  <div class="feat"><div class="feat-dot"></div>PNG・SVGダウンロード</div>
+  <div class="feat"><div class="feat-dot"></div>カラーカスタム対応</div>
+</div>
+
+<div class="hero">
+  <div class="hero-text">
+    <h1>QRコードを<br><em>おしゃれに</em>、すぐ作る</h1>
+    <p>URL・テキスト・Wi-Fi・メール・電話番号に対応。カラーやラベルもカスタムできる、シンプルで使いやすい無料ツールです。</p>
+  </div>
+  <div class="hero-steps">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-label">内容を入力</div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-label">デザインを選ぶ</div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-label">ダウンロード</div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+  <div>
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-num">1</div>
+        <div class="panel-title">内容を入力する</div>
+      </div>
+      <div class="panel-body">
+        <div class="sec">タイプを選択</div>
+        <div class="tab-row">
+          <button class="tab active" onclick="setType('url',this)"><span class="tab-icon">🔗</span>URL</button>
+          <button class="tab" onclick="setType('text',this)"><span class="tab-icon">📝</span>テキスト</button>
+          <button class="tab" onclick="setType('wifi',this)"><span class="tab-icon">📶</span>Wi-Fi</button>
+          <button class="tab" onclick="setType('email',this)"><span class="tab-icon">✉️</span>メール</button>
+          <button class="tab" onclick="setType('tel',this)"><span class="tab-icon">📞</span>電話</button>
+        </div>
+
+        <div id="input-url" class="input-group">
+          <label>URL</label>
+          <input type="url" id="val-url" placeholder="https://example.com" oninput="autoGenerate()">
+        </div>
+        <div id="input-text" class="input-group" style="display:none">
+          <label>テキスト</label>
+          <textarea id="val-text" placeholder="自由にテキストを入力…" oninput="autoGenerate()"></textarea>
+        </div>
+        <div id="input-wifi" style="display:none">
+          <div class="wifi-row">
+            <div class="input-group"><label>ネットワーク名 (SSID)</label><input type="text" id="val-ssid" placeholder="MyWiFi" oninput="autoGenerate()"></div>
+            <div class="input-group"><label>パスワード</label><input type="text" id="val-pass" placeholder="password" oninput="autoGenerate()"></div>
+          </div>
+          <div class="input-group">
+            <label>暗号化方式</label>
+            <select id="val-enc" onchange="autoGenerate()">
+              <option value="WPA">WPA / WPA2</option>
+              <option value="WEP">WEP</option>
+              <option value="nopass">なし</option>
+            </select>
+          </div>
+        </div>
+        <div id="input-email" class="input-group" style="display:none">
+          <label>メールアドレス</label>
+          <input type="email" id="val-email" placeholder="hello@example.com" oninput="autoGenerate()">
+        </div>
+        <div id="input-tel" class="input-group" style="display:none">
+          <label>電話番号</label>
+          <input type="text" id="val-tel" placeholder="090-0000-0000" oninput="autoGenerate()">
+        </div>
+
+        <div class="input-group">
+          <label>ラベル（任意）— QRコードの下に表示するテキスト</label>
+          <input type="text" id="qr-label" placeholder="例：公式サイト、メニューはこちら" oninput="autoGenerate()">
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-num">2</div>
+        <div class="panel-title">デザインを選ぶ</div>
+      </div>
+      <div class="panel-body">
+        <div class="sec">カラー</div>
+        <div class="design-grid">
+          <div class="color-card">
+            <label>QRコードの色</label>
+            <div class="color-pick-row">
+              <input type="color" class="color-swatch" id="color-fg" value="#1C1C1A" oninput="syncHex('fg');autoGenerate()">
+              <input class="color-hex" id="hex-fg" value="#1C1C1A" oninput="syncColor('fg')">
+            </div>
+          </div>
+          <div class="color-card">
+            <label>背景色</label>
+            <div class="color-pick-row">
+              <input type="color" class="color-swatch" id="color-bg" value="#FFFFFF" oninput="syncHex('bg');autoGenerate()">
+              <input class="color-hex" id="hex-bg" value="#FFFFFF" oninput="syncColor('bg')">
+            </div>
+          </div>
+        </div>
+
+        <div class="presets-label">カラープリセット</div>
+        <div class="presets">
+          <div class="preset selected" onclick="applyPreset('#1C1C1A','#FFFFFF',this)" style="background:#1C1C1A"><div class="preset-check">✓</div></div>
+          <div class="preset" onclick="applyPreset('#2B52D6','#EEF2FF',this)" style="background:linear-gradient(135deg,#2B52D6 50%,#EEF2FF)"><div class="preset-check">✓</div></div>
+          <div class="preset" onclick="applyPreset('#D63B6A','#FFF0F5',this)" style="background:linear-gradient(135deg,#D63B6A 50%,#FFF0F5)"><div class="preset-check">✓</div></div>
+          <div class="preset" onclick="applyPreset('#1A8A5A','#EDFAF3',this)" style="background:linear-gradient(135deg,#1A8A5A 50%,#EDFAF3)"><div class="preset-check">✓</div></div>
+          <div class="preset" onclick="applyPreset('#A05C10','#FFF8EC',this)" style="background:linear-gradient(135deg,#A05C10 50%,#FFF8EC)"><div class="preset-check">✓</div></div>
+          <div class="preset" onclick="applyPreset('#5040B0','#F2F0FF',this)" style="background:linear-gradient(135deg,#5040B0 50%,#F2F0FF)"><div class="preset-check">✓</div></div>
+          <div class="preset" onclick="applyPreset('#C0392B','#FFF5F5',this)" style="background:linear-gradient(135deg,#C0392B 50%,#FFF5F5)"><div class="preset-check">✓</div></div>
+          <div class="preset" onclick="applyPreset('#2C7DA0','#EBF5FA',this)" style="background:linear-gradient(135deg,#2C7DA0 50%,#EBF5FA)"><div class="preset-check">✓</div></div>
+        </div>
+
+        <div class="div"></div>
+        <div class="sec">出力サイズ</div>
+        <div class="size-row">
+          <button class="size-btn" onclick="setSize(200,this)">S<span class="size-sub">200px</span></button>
+          <button class="size-btn active" onclick="setSize(300,this)">M<span class="size-sub">300px</span></button>
+          <button class="size-btn" onclick="setSize(500,this)">L<span class="size-sub">500px</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="preview-panel">
+    <div class="panel">
+      <div class="panel-head">
+        <div class="panel-num">3</div>
+        <div class="panel-title">プレビュー & ダウンロード</div>
+      </div>
+      <div class="panel-body">
+        <div class="qr-stage">
+          <div class="empty-stage" id="empty-state">
+            <div class="empty-qr-grid">
+              <div class="eq"></div><div class="eq"></div><div class="eq"></div><div class="eq" style="background:transparent"></div><div class="eq"></div>
+              <div class="eq"></div><div class="eq" style="background:transparent"></div><div class="eq"></div><div class="eq"></div><div class="eq" style="background:transparent"></div>
+              <div class="eq"></div><div class="eq"></div><div class="eq" style="background:transparent"></div><div class="eq"></div><div class="eq"></div>
+              <div class="eq" style="background:transparent"></div><div class="eq"></div><div class="eq"></div><div class="eq" style="background:transparent"></div><div class="eq"></div>
+              <div class="eq"></div><div class="eq" style="background:transparent"></div><div class="eq"></div><div class="eq"></div><div class="eq"></div>
+            </div>
+            <div class="empty-text">左で内容を入力すると<br>QRコードが表示されます</div>
+          </div>
+          <div class="qr-stage-inner" id="qr-result" style="display:none">
+            <div class="qr-img-wrap" id="qr-img-wrap">
+              <img id="qr-img" style="display:block;max-width:100%">
+            </div>
+            <div class="qr-lbl" id="qr-lbl-disp"></div>
+          </div>
+        </div>
+
+        <div id="dl-row" style="display:none">
+          <div class="dl-row">
+            <button class="dl-btn dl-png" onclick="downloadPNG()">↓ PNG保存</button>
+            <button class="dl-btn dl-svg" onclick="downloadSVG()">↓ SVG保存</button>
+          </div>
+        </div>
+
+        <div class="ad-slot">広告スペース</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  QRつく〜る — 完全無料・登録不要のQRコードジェネレーター &nbsp;|&nbsp; 生成データはサーバーに保存されません
+</footer>
+
+<script>
+let currentType='url',currentSize=300;
+
+function setType(t,btn){
+  currentType=t;
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  ['url','text','wifi','email','tel'].forEach(id=>{
+    document.getElementById('input-'+id).style.display=id===t?'':'none';
+  });
+  autoGenerate();
+}
+function setSize(s,btn){
+  currentSize=s;
+  document.querySelectorAll('.size-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  autoGenerate();
+}
+function syncHex(id){document.getElementById('hex-'+id).value=document.getElementById('color-'+id).value}
+function syncColor(id){
+  const v=document.getElementById('hex-'+id).value;
+  if(/^#[0-9A-Fa-f]{6}$/.test(v)){document.getElementById('color-'+id).value=v;autoGenerate()}
+}
+function applyPreset(fg,bg,el){
+  document.getElementById('color-fg').value=fg;
+  document.getElementById('color-bg').value=bg;
+  document.getElementById('hex-fg').value=fg;
+  document.getElementById('hex-bg').value=bg;
+  document.querySelectorAll('.preset').forEach(p=>p.classList.remove('selected'));
+  el.classList.add('selected');
+  autoGenerate();
+}
+function getValue(){
+  switch(currentType){
+    case 'url': return document.getElementById('val-url').value.trim();
+    case 'text': return document.getElementById('val-text').value.trim();
+    case 'wifi':{
+      const s=document.getElementById('val-ssid').value.trim();
+      const p=document.getElementById('val-pass').value.trim();
+      const e=document.getElementById('val-enc').value;
+      return s?`WIFI:T:${e};S:${s};P:${p};;`:'';
+    }
+    case 'email':{const e=document.getElementById('val-email').value.trim();return e?`mailto:${e}`:''}
+    case 'tel':{const t=document.getElementById('val-tel').value.trim();return t?`tel:${t}`:''}
+  }
+  return '';
+}
+let autoTimer;
+function autoGenerate(){clearTimeout(autoTimer);autoTimer=setTimeout(generate,350)}
+async function generate(){
+  const val=getValue();
+  const empty=document.getElementById('empty-state');
+  const result=document.getElementById('qr-result');
+  const dlRow=document.getElementById('dl-row');
+  if(!val){empty.style.display='';result.style.display='none';dlRow.style.display='none';return}
+  const fg=document.getElementById('color-fg').value;
+  const bg=document.getElementById('color-bg').value;
+  const label=document.getElementById('qr-label').value.trim();
+  try{
+    const dataUrl=await QRCode.toDataURL(val,{width:currentSize,margin:2,color:{dark:fg,light:bg}});
+    const img=document.getElementById('qr-img');
+    img.src=dataUrl;
+    const wrap=document.getElementById('qr-img-wrap');
+    wrap.style.animation='none';wrap.offsetHeight;wrap.style.animation='';
+    const lbl=document.getElementById('qr-lbl-disp');
+    lbl.textContent=label;lbl.style.display=label?'':'none';
+    empty.style.display='none';result.style.display='';dlRow.style.display='';
+  }catch(e){console.error(e)}
+}
+function downloadPNG(){
+  const img=document.getElementById('qr-img');
+  if(!img||!img.src)return;
+  const label=document.getElementById('qr-label').value.trim();
+  const bg=document.getElementById('color-bg').value;
+  const fg=document.getElementById('color-fg').value;
+  const sz=currentSize;
+  const canvas=document.createElement('canvas');
+  const pad=32,lblH=label?44:0;
+  canvas.width=sz+pad*2;canvas.height=sz+pad*2+lblH;
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle=bg;ctx.fillRect(0,0,canvas.width,canvas.height);
+  const i=new Image();
+  i.onload=()=>{
+    ctx.drawImage(i,pad,pad,sz,sz);
+    if(label){ctx.fillStyle=fg;ctx.font='500 15px sans-serif';ctx.textAlign='center';ctx.fillText(label,canvas.width/2,sz+pad*2+14)}
+    const a=document.createElement('a');a.download='qr-tsukuru.png';a.href=canvas.toDataURL('image/png');a.click();
+  };
+  i.src=img.src;
+}
+async function downloadSVG(){
+  const val=getValue();if(!val)return;
+  const fg=document.getElementById('color-fg').value;
+  const bg=document.getElementById('color-bg').value;
+  try{
+    const svg=await QRCode.toString(val,{type:'svg',color:{dark:fg,light:bg}});
+    const blob=new Blob([svg],{type:'image/svg+xml'});
+    const a=document.createElement('a');a.download='qr-tsukuru.svg';a.href=URL.createObjectURL(blob);a.click();
+  }catch(e){console.error(e)}
+}
+</script>
+</body>
+</html>
